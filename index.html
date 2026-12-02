@@ -5,129 +5,280 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CoDrone EDU 控制台 - Web Serial 數位雙生與雷達</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #e8ebe6;
-  --panel: #f5f6f2;
-  --card: #ffffff;
-  --ink: #17262b;
-  --mute: #66767a;
-  --line: #cfd5ce;
-  --teal: #0e6a73;
-  --teal-hover: #094e55;
-  --amber: #a85a00;
-  --red: #b3261e;
-  --red-hover: #8f1e17;
-  --green: #2e7d32;
-  --green-hover: #236327;
-  --con: #10201f;
-  --conink: #cfe3df;
-  --font-mono: ui-monospace, Menlo, Consolas, "Fira Code", monospace;
+  /* Aerospace HUD Dark Telemetry Theme (Default) */
+  --bg: #0D1117;
+  --bg-sub: #161E29;
+  --panel: #131A24;
+  --card: #19222E;
+  --ink: #E6EDF3;
+  --mute: #94A3B8;
+  --line: #263244;
+  --bar-bg: #222D3D;
+  --teal: #00E5A3;
+  --teal-hover: #00C48C;
+  --teal-ink: #071914;
+  --cyan: #38BDF8;
+  --amber: #F59E0B;
+  --amber-hover: #D97706;
+  --red: #EF4444;
+  --red-hover: #DC2626;
+  --green: #10B981;
+  --green-hover: #059669;
+  --con: #090D12;
+  --conink: #CFE3DF;
+  --header-bg: rgba(13, 17, 23, 0.92);
+  --twin-bg: #101720;
+  --ov-bg: rgba(13, 17, 23, 0.86);
+  --shadow-panel: 0 4px 20px rgba(0, 0, 0, 0.28);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --font-sans: "Fira Sans", "Noto Sans TC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Fira Code", ui-monospace, Menlo, Consolas, monospace;
 }
+
+[data-theme="light"] {
+  --bg: #EBF0F4;
+  --bg-sub: #F1F5F9;
+  --panel: #F8FAFC;
+  --card: #FFFFFF;
+  --ink: #0F172A;
+  --mute: #475569;
+  --line: #CBD5E1;
+  --bar-bg: #E2E8F0;
+  --teal: #0E6A73;
+  --teal-hover: #094E55;
+  --teal-ink: #FFFFFF;
+  --cyan: #0284C7;
+  --amber: #B45309;
+  --amber-hover: #92400E;
+  --red: #DC2626;
+  --red-hover: #B91C1C;
+  --green: #15803D;
+  --green-hover: #166534;
+  --con: #0F1C1B;
+  --conink: #CFE3DF;
+  --header-bg: #0F172A;
+  --twin-bg: #E9EDE8;
+  --ov-bg: rgba(248, 250, 252, 0.90);
+  --shadow-panel: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
 * { box-sizing: border-box; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+  font: 14px/1.45 var(--font-sans);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* Header */
 header {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
-  padding: 8px 16px;
-  background: var(--ink);
-  color: #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  padding: 10px 16px;
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
+  color: #F8FAFC;
+  border-bottom: 1px solid #263244;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
 }
 header h1 {
-  font-size: 16px;
+  font-size: 15px;
   margin: 0;
-  font-weight: 650;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.header-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(0, 229, 163, 0.14);
+  border: 1px solid rgba(0, 229, 163, 0.35);
+  color: #00E5A3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 .header-spacer { flex: 1; }
 .header-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
-/* 版本號徽章 */
 .version-badge {
   font-family: var(--font-mono);
-  font-size: 12px;
-  padding: 3px 9px;
-  border-radius: 4px;
-  background: #233439;
-  color: #a8d5ce;
-  border: 1px solid #364e54;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.1);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.28);
   font-weight: 600;
   user-select: none;
 }
 
+/* Interactive Controls */
+button, select, input[type="radio"], input[type="checkbox"] {
+  cursor: pointer;
+}
 button {
   font: inherit;
-  padding: 6px 13px;
+  padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
-  cursor: pointer;
   font-weight: 500;
-  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.1s ease, box-shadow 0.18s ease;
   user-select: none;
 }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
-button:focus-visible { outline: 3px solid #f0b429; outline-offset: 1px; }
-button.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
-button.primary:hover:not(:disabled) { background: var(--teal-hover); }
-button.btn-takeoff { background: var(--green); border-color: var(--green); color: #fff; }
-button.btn-takeoff:hover:not(:disabled) { background: var(--green-hover); }
-button.btn-land { background: var(--amber); border-color: var(--amber); color: #fff; }
+button:hover:not(:disabled) {
+  border-color: var(--cyan);
+  background: var(--bg-sub);
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.42; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+button.primary {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+button.primary:hover:not(:disabled) {
+  background: var(--teal-hover);
+  border-color: var(--teal-hover);
+}
+button.btn-takeoff {
+  background: var(--green);
+  border-color: var(--green);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+button.btn-takeoff:hover:not(:disabled) {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
+}
+button.btn-land {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+button.btn-land:hover:not(:disabled) {
+  background: var(--amber-hover);
+  border-color: var(--amber-hover);
+}
+button.btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #E2E8F0;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+button.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
 #estop {
   background: var(--red);
-  border-color: #7d1912;
-  color: #fff;
+  border-color: #B91C1C;
+  color: #FFFFFF;
   font-weight: 700;
-  font-size: 14px;
-  padding: 7px 18px;
-  box-shadow: 0 0 10px rgba(179, 38, 30, 0.4);
+  font-size: 13px;
+  padding: 7px 16px;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.38);
 }
-#estop:hover:not(:disabled) { background: var(--red-hover); }
+#estop:hover:not(:disabled) {
+  background: var(--red-hover);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+}
 
 .badge {
-  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: 99px;
-  background: #3a4a4f;
+  background: #1E293B;
+  border: 1px solid #334155;
   font-size: 12px;
-  color: #cbd5e1;
+  font-weight: 600;
+  color: #CBD5E1;
 }
-.badge.on { background: var(--teal); color: #fff; }
+.badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748B;
+}
+.badge.on {
+  background: rgba(0, 229, 163, 0.14);
+  border-color: rgba(0, 229, 163, 0.45);
+  color: #34D399;
+}
+.badge.on::before {
+  background: #00E5A3;
+  box-shadow: 0 0 8px #00E5A3;
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
 
-/* 網頁主佈局 (三欄自適應) */
+select {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-family: var(--font-sans);
+}
+
+/* Main Dashboard Grid */
 main {
   display: grid;
-  gap: 12px;
-  padding: 12px;
-  max-width: 1560px;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  max-width: 1600px;
   margin: 0 auto;
   width: 100%;
   flex: 1;
 }
 @media (min-width: 1280px) {
-  main { grid-template-columns: 360px 480px 1fr; }
+  main { grid-template-columns: 365px 490px 1fr; }
 }
 @media (min-width: 900px) and (max-width: 1279px) {
   main { grid-template-columns: 360px 1fr; }
@@ -136,49 +287,65 @@ main {
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px;
+  border-radius: 10px;
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
+  box-shadow: var(--shadow-panel);
 }
 .panel h2 {
-  margin: 0 0 8px;
-  font-size: 14px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--teal);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-.col { display: grid; gap: 12px; align-content: start; }
+.panel h2 .h2-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.col { display: grid; gap: var(--space-3); align-content: start; }
 
-/* 遙測儀表 (KV Cards) */
+/* Telemetry KV Cards */
 .kv {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  gap: var(--space-2);
 }
-.kv div {
-  background: #fff;
+@media (max-width: 480px) {
+  .kv { grid-template-columns: repeat(2, 1fr); }
+}
+.kv > div {
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 6px 8px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  transition: border-color 0.2s ease;
 }
-.kv small { color: var(--mute); display: block; font-size: 11px; }
+.kv > div:hover { border-color: var(--cyan); }
+.kv small { color: var(--mute); display: block; font-size: 11px; font-weight: 500; }
 .kv b {
-  font: 600 17px var(--font-mono);
+  font: 600 16px var(--font-mono);
   font-variant-numeric: tabular-nums;
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
+  color: var(--ink);
 }
-.stale { opacity: 0.4; }
+.stale { opacity: 0.42; }
 
 .battery-bar-wrap {
   width: 100%;
   height: 4px;
-  background: #dde2dc;
+  background: var(--bar-bg);
   border-radius: 2px;
   overflow: hidden;
-  margin-top: 4px;
+  margin-top: 5px;
 }
 .battery-bar {
   height: 100%;
@@ -187,25 +354,30 @@ main {
   transition: width 0.3s ease;
 }
 
-.note { color: var(--mute); font-size: 12px; margin: 6px 0 0; }
+.note { color: var(--mute); font-size: 12px; margin: 8px 0 0; line-height: 1.45; }
 
-/* 360° 雷達掃描盒 */
-
-/* 七大感測器遙測矩陣 (7-Sensor Telemetry Matrix) */
+/* 7-Sensor Telemetry Matrix */
 .sensor-matrix-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: var(--space-2);
+}
+.sc-wide { grid-column: span 2; }
+@media (max-width: 480px) {
+  .sensor-matrix-grid { grid-template-columns: 1fr; }
+  .sc-wide { grid-column: span 1; }
 }
 .sensor-card {
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 8px;
+  border-radius: 8px;
+  padding: 9px 10px;
   display: flex;
   flex-direction: column;
   gap: 3px;
+  transition: border-color 0.2s ease;
 }
+.sensor-card:hover { border-color: rgba(56, 189, 248, 0.5); }
 .sc-title {
   display: flex;
   justify-content: space-between;
@@ -213,14 +385,15 @@ main {
   font-size: 11px;
   font-weight: 700;
   color: var(--teal);
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 .sc-tag {
   font-size: 9px;
   font-family: var(--font-mono);
   background: var(--bg-sub);
-  padding: 1px 4px;
-  border-radius: 3px;
+  border: 1px solid var(--line);
+  padding: 1px 5px;
+  border-radius: 4px;
   color: var(--mute);
 }
 .sc-row {
@@ -228,16 +401,18 @@ main {
   justify-content: space-between;
   align-items: center;
   font-size: 11px;
+  color: var(--mute);
   font-family: var(--font-mono);
 }
 .sc-row b {
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 .sc-bar {
   position: relative;
   height: 5px;
-  background: #dde2dc;
+  background: var(--bar-bg);
   border-radius: 3px;
   overflow: hidden;
   margin: 1px 0 3px;
@@ -249,36 +424,78 @@ main {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: #8a9a9d;
+  background: var(--mute);
+  opacity: 0.45;
 }
+.sc-bar.sc-bar-uni::after { display: none; }
 .sc-bar i {
   position: absolute;
   top: 0;
   bottom: 0;
   background: var(--teal);
   border-radius: 3px;
+  transition: width 0.08s linear, left 0.08s linear;
+}
+.sc-color-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+.sc-color-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-sub);
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+.sc-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  flex-shrink: 0;
 }
 
+/* 360 Radar Box */
 .radar-box {
   text-align: center;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 8px;
+  border-radius: 8px;
+  padding: 10px;
 }
 #radarCanvas {
-  background: #101614;
+  background: #0B1210;
   border-radius: 50%;
+  border: 1px solid var(--line);
   display: block;
   margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+.sub-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  background: var(--bg-sub);
+  padding: 6px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
 }
 
-/* 3D 數位雙生 (Three.js) */
+/* 3D Digital Twin */
 .twin {
   position: relative;
-  height: 290px;
-  background: #e9ede8;
-  border-radius: 6px;
+  height: 295px;
+  background: var(--twin-bg);
+  border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--line);
 }
@@ -289,15 +506,18 @@ main {
   left: 8px;
   top: 8px;
   font: 11px/1.45 var(--font-mono);
-  background: rgba(245, 246, 242, 0.88);
+  font-variant-numeric: tabular-nums;
+  background: var(--ov-bg);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
   border: 1px solid var(--line);
-  padding: 5px 8px;
-  border-radius: 5px;
+  padding: 6px 9px;
+  border-radius: 6px;
   white-space: pre;
   pointer-events: none;
 }
 
-/* IMU 姿態顯示 */
+/* IMU Fallback Rows */
 .imu {
   display: grid;
   grid-template-columns: 5em 1fr 6.2em;
@@ -317,7 +537,7 @@ main {
   font: 12px var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
-.bar { position: relative; height: 7px; background: #dde2dc; border-radius: 3px; }
+.bar { position: relative; height: 7px; background: var(--bar-bg); border-radius: 3px; }
 .bar::after {
   content: "";
   position: absolute;
@@ -325,11 +545,11 @@ main {
   top: -2px;
   bottom: -2px;
   width: 1px;
-  background: #8a9a9d;
+  background: var(--mute);
 }
 .bar i { position: absolute; top: 0; bottom: 0; background: var(--teal); border-radius: 3px; }
 
-/* 飛行與點動控制 */
+/* Flight & Jog Controls */
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .dpad {
   display: flex;
@@ -348,9 +568,9 @@ main {
   justify-content: center;
   font-size: 14px;
 }
-.btn-pad:active:not(:disabled) { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn-pad:active:not(:disabled) { background: var(--teal); color: var(--teal-ink); border-color: var(--teal); }
 
-/* Python 程式碼編輯器 */
+/* Python Script Editor */
 .editor-wrap {
   display: flex;
   flex-direction: column;
@@ -360,25 +580,26 @@ main {
 .editor-box {
   flex: 1;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   overflow: hidden;
-  background: #fff;
+  background: var(--con);
   position: relative;
 }
 textarea#codeEditor {
   width: 100%;
   height: 100%;
-  background: #fafbfa;
+  min-height: 185px;
+  background: var(--con);
   border: none;
-  padding: 10px;
-  color: var(--ink);
-  font: 13px/1.5 var(--font-mono);
+  padding: 10px 12px;
+  color: var(--conink);
+  font: 13px/1.55 var(--font-mono);
   resize: none;
   outline: none;
   white-space: pre;
 }
 
-/* 主控台 */
+/* Console */
 .console { display: flex; flex-direction: column; min-height: 220px; }
 .tools {
   display: flex;
@@ -388,68 +609,78 @@ textarea#codeEditor {
   margin-bottom: 6px;
   font-size: 12px;
 }
-.tools label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
-.tools button { padding: 3px 8px; font-size: 12px; }
+.tools label { display: flex; align-items: center; gap: 5px; cursor: pointer; color: var(--ink); }
+.tools button { padding: 4px 9px; font-size: 11px; }
 #log {
   flex: 1;
-  min-height: 160px;
+  min-height: 165px;
   max-height: 38vh;
   overflow: auto;
   background: var(--con);
   color: var(--conink);
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   padding: 8px 10px;
-  font: 11px/1.45 var(--font-mono);
+  font: 11px/1.5 var(--font-mono);
 }
 #log div { white-space: pre-wrap; word-break: break-all; }
-.tx { color: #8fd3e8; }
-.rx { color: #82e2b8; }
-.err { color: #ff9d93; }
-.warn { color: #f2c56b; }
-.info { color: #9fb3ae; }
+.tx { color: #7DD3FC; }
+.rx { color: #6EE7B7; }
+.err { color: #FCA5A5; }
+.warn { color: #FCD34D; }
+.info { color: #94A3B8; }
 
-/* 確認對話框 */
+/* Dialog */
 dialog {
-  border: 2px solid var(--amber);
+  border: 1px solid var(--amber);
   border-radius: 10px;
   max-width: 480px;
+  width: calc(100% - 24px);
   padding: 18px;
-  background: #fff;
+  background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
 }
-dialog::backdrop { background: rgba(0,0,0,0.5); }
-dialog h3 { margin: 0 0 8px; color: var(--amber); }
-dialog ul { margin: 6px 0 12px; padding-left: 18px; font-size: 13px; color: var(--mute); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(3px); }
+dialog h3 { margin: 0 0 8px; color: var(--amber); font-size: 16px; }
+dialog ul { margin: 6px 0 12px; padding-left: 18px; font-size: 13px; color: var(--mute); line-height: 1.5; }
 dialog .code-preview {
-  background: #f5f6f2;
+  background: var(--con);
   border: 1px solid var(--line);
-  padding: 8px;
-  border-radius: 5px;
+  padding: 9px 10px;
+  border-radius: 6px;
   font: 12px var(--font-mono);
   color: var(--teal);
   margin-bottom: 12px;
-  max-height: 100px;
+  max-height: 110px;
   overflow-y: auto;
 }
 dialog .row { display: flex; gap: 8px; justify-content: flex-end; }
 
-/* 馬達單體測試卡片 */
+/* Motor Cards */
 .motor-card {
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 8px;
+  border-radius: 8px;
+  padding: 9px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 .btn-motor {
   font-size: 11px;
-  padding: 4px 6px;
+  padding: 5px 6px;
   flex: 1;
 }
-</style>
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style></style>
 
 <!-- 本地優先載入 Three.js，若無則備援 CDN -->
 <script src="three.min.js"></script>
@@ -462,16 +693,20 @@ if (!window.THREE) {
 <body>
 
 <header>
-  <h1><span>🚁</span> CoDrone EDU 控制台</h1>
+  <h1>
+    <span class="header-icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4.5 4.5l4 4"/><path d="M19.5 4.5l-4 4"/><path d="M4.5 19.5l4 -4"/><path d="M19.5 19.5l-4 -4"/><circle cx="4.5" cy="4.5" r="2.5"/><circle cx="19.5" cy="4.5" r="2.5"/><circle cx="4.5" cy="19.5" r="2.5"/><circle cx="19.5" cy="19.5" r="2.5"/></svg>
+    </span>
+    CoDrone EDU 控制台
+  </h1>
   <div class="header-spacer"></div>
   <div class="header-right">
-    <!-- 版本建置流水號 -->
-    <span class="version-badge" title="版本建置流水號">v1.8.5-b20261112.0930</span>
-
+    <span id="versionBadge" class="version-badge" title="版本建置流水號">v1.9.0-b20261202.2105</span>
+    <button id="btnTheme" class="btn-ghost" type="button" title="切換深色/淺色儀表主題">☀ 淺色模式</button>
     <span id="conn" class="badge">未連線</span>
     <button id="btnConnect" class="primary">連接控制器</button>
     <button id="btnDisc" disabled>中斷連線</button>
-    <button id="estop" disabled title="快捷鍵：鍵盤 Esc 鍵">🛑 緊急停止 (Esc)</button>
+    <button id="estop" disabled title="快捷鍵：鍵盤 Esc 鍵">緊急停止 (Esc)</button>
   </div>
 </header>
 
@@ -518,7 +753,7 @@ if (!window.THREE) {
           <label><input type="checkbox" id="enableScan" checked> 記錄掃描障礙點</label>
           <button id="btnClearRadar">清除雷達</button>
         </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px; font-size:11px; background:var(--bg-sub); padding:4px 8px; border-radius:4px; border:1px solid var(--line);">
+        <div class="sub-strip">
           <span style="font-weight:600; color:var(--ink);">自轉速度 / 密度：</span>
           <select id="scanSpeedMode" style="font-size:11px; padding:2px 4px; border-radius:3px; border:1px solid var(--line);">
             <option value="slow" selected>🕊️ 平穩標準自轉 (Yaw=35, 約 8 秒, 推薦)</option>
@@ -526,7 +761,7 @@ if (!window.THREE) {
             <option value="ultra_slow">🐢 慢速精細自轉 (Yaw=26, 約 12 秒, 採樣點多)</option>
           </select>
         </div>
-        <button id="btnScan360" class="btn-takeoff" style="width:100%; margin-top:8px; font-weight:700; background:var(--teal); border-color:var(--teal);" disabled>🌀 原地自轉 360° 描繪障礙物 (獨立動作)</button>
+        <button id="btnScan360" class="btn-takeoff" class="primary" style="width:100%; margin-top:8px; font-weight:700;" disabled>🌀 原地自轉 360° 描繪障礙物 (獨立動作)</button>
       </div>
       <p class="note">純自轉高密掃描（不含起飛與降落）：無人機置於地面手持或於空中懸停時皆可獨立觸發；開始前鳴響 2 聲，平穩自轉 360 度密集採樣四周障礙物，完成後鳴響 5 聲提醒結束；起飛與降落完全由操作者自主掌控。</p>
     </section>
@@ -742,7 +977,7 @@ if (!window.THREE) {
             <span id="s_obst_badge" class="badge on" style="font-size:9px; padding:1px 5px; background:var(--teal);">安全</span>
           </div>
           <div class="sc-row"><span>前方距離:</span><b id="s_front_dist" style="font-size:14px; color:var(--teal);">—</b></div>
-          <div class="sc-bar" style="background:#e5e7eb;"><i id="sb_front" style="left:0; width:100%; background:var(--teal);"></i></div>
+          <div class="sc-bar sc-bar-uni"><i id="sb_front" style="left:0; width:100%; background:var(--teal);"></i></div>
           <div style="font-size:10px; color:var(--mute); margin-top:2px;">有效量程: 10~250 cm (機頭紅外線)</div>
         </div>
 
@@ -753,27 +988,27 @@ if (!window.THREE) {
             <span class="sc-tag">0x45 Range</span>
           </div>
           <div class="sc-row"><span>距地高度:</span><b id="s_bottom_dist" style="font-size:14px; color:var(--teal);">—</b></div>
-          <div class="sc-bar" style="background:#e5e7eb;"><i id="sb_bottom" style="left:0; width:0%; background:var(--teal);"></i></div>
+          <div class="sc-bar sc-bar-uni"><i id="sb_bottom" style="left:0; width:0%; background:var(--teal);"></i></div>
           <div style="font-size:10px; color:var(--mute); margin-top:2px;">地面定高懸停參考基準</div>
         </div>
 
         <!-- 7. 色彩感測器 -->
-        <div class="sensor-card" style="grid-column: span 2;">
+        <div class="sensor-card sc-wide">
           <div class="sc-title">
             <span>🎨 7. 雙通道色彩感測器 (Dual Color Sensor)</span>
             <span class="sc-tag">0x93 CardColor</span>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:2px;">
-            <div style="display:flex; align-items:center; gap:8px; background:var(--bg-sub); padding:5px 8px; border-radius:4px; border:1px solid var(--line);">
-              <div id="sc_front_swatch" style="width:28px; height:28px; border-radius:4px; border:1px solid rgba(0,0,0,0.2); background:#ffffff; flex-shrink:0;"></div>
+          <div class="sc-color-grid">
+            <div class="sc-color-item">
+              <div id="sc_front_swatch" class="sc-swatch"></div>
               <div>
                 <div style="font-size:11px; font-weight:700;">前色彩感測器</div>
                 <b id="s_cf_name" style="font-size:12px; color:var(--teal);">White</b>
                 <div id="s_cf_hsv" style="font-size:10px; color:var(--mute);">H:0° S:0% V:98%</div>
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px; background:var(--bg-sub); padding:5px 8px; border-radius:4px; border:1px solid var(--line);">
-              <div id="sc_back_swatch" style="width:28px; height:28px; border-radius:4px; border:1px solid rgba(0,0,0,0.2); background:#ffffff; flex-shrink:0;"></div>
+            <div class="sc-color-item">
+              <div id="sc_back_swatch" class="sc-swatch"></div>
               <div>
                 <div style="font-size:11px; font-weight:700;">後色彩感測器</div>
                 <b id="s_cb_name" style="font-size:12px; color:var(--teal);">White</b>
@@ -786,9 +1021,12 @@ if (!window.THREE) {
 
       <!-- 即時感測動態示波器折線圖 -->
       <div style="margin-top:8px; border-top:1px dashed var(--line); padding-top:6px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <span style="font-size:11px; font-weight:700; color:var(--ink);">📈 即時動態感測示波器 (Live Waveform):</span>
-          <div id="chartLegend" style="font-size:10px; display:flex; gap:8px; font-family:var(--font-mono);"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:11px; font-weight:700; color:var(--ink);">即時動態感測示波器 (Live Waveform)</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div id="chartLegend" style="font-size:10px; display:flex; gap:8px; font-family:var(--font-mono); font-variant-numeric:tabular-nums;"></div>
+            <button id="btnWfPause" type="button" style="font-size:10px; padding:2px 7px;" title="暫停/恢復波形繪製">暫停</button>
+          </div>
         </div>
         <canvas id="sensorWaveform" height="100" style="width:100%; background:#101614; border-radius:6px; display:block;"></canvas>
       </div>
@@ -820,7 +1058,7 @@ if (!window.THREE) {
 
             <!-- 執行目標模式切換 (實機 + 數位雙生 vs 純數位雙生模擬機) -->
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; padding:6px 10px; background:var(--bg-sub); border:1px solid var(--line); border-radius:6px;">
-        <span style="font-size:12px; font-weight:700; color:var(--text);">執行目標模式：</span>
+        <span style="font-size:12px; font-weight:700; color:var(--ink);">執行目標模式：</span>
         <div style="display:flex; gap:12px; font-size:12px;">
           <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;" title="需透過 USB 連接控制器，指令發射至 CoDrone EDU 實機，數位雙生鏡像實機數據">
             <input type="radio" name="execMode" value="hybrid" checked onchange="updateExecModeUI()">
@@ -882,7 +1120,7 @@ if (!window.THREE) {
 /* ============================================================
    1. 通訊協定與封包核心 (PROTOCOL Core)
    ============================================================ */
-const APP_VERSION = "v1.8.8-b20261112.1025";
+const APP_VERSION = "v1.9.0-b20261202.2105";
 
 function crc16(bytes, crc = 0) {
   for (const b of bytes) {
@@ -1215,14 +1453,21 @@ function recordWaveform(category, values) {
   if (p.length > MAX_WF_POINTS) p.shift();
 }
 
+let wfPaused = false;
+if ($('btnWfPause')) {
+  $('btnWfPause').onclick = () => {
+    wfPaused = !wfPaused;
+    $('btnWfPause').textContent = wfPaused ? '恢復' : '暫停';
+  };
+}
 function renderWaveform() {
-  if (!wfCtx || !wfCanvas) return;
+  if (!wfCtx || !wfCanvas || wfPaused) return;
   const sel = $('chartSelect') ? $('chartSelect').value : 'accel';
   const cfg = wfData[sel] || wfData.accel;
   const w = wfCanvas.width = wfCanvas.clientWidth || 300;
   const h = wfCanvas.height = 100;
 
-  wfCtx.fillStyle = '#101614';
+  wfCtx.fillStyle = '#0B1210';
   wfCtx.fillRect(0, 0, w, h);
 
   // 繪製背景水平網格線與中心零線
@@ -1504,7 +1749,7 @@ function initTwin() {
 
   const d = { att: null, bottom: null, pos: null, flight: null, yawZero: 0 };
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xe9ede8);
+  scene.background = new THREE.Color(document.documentElement.getAttribute('data-theme') === 'light' ? 0xe9ede8 : 0x101720);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9a9d, 0.95));
   const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(2, 4, 3); scene.add(sun);
   const grid = new THREE.GridHelper(4, 16, 0x8fa0a3, 0xc2cbc5); scene.add(grid);
@@ -1665,6 +1910,7 @@ function initTwin() {
     clearTrail: () => { tn = 0; tg.setDrawRange(0, 0); },
     addRadarPoint: addRadarPoint3D,
     clearRadarPoints: () => { r3dn = 0; r3dg.setDrawRange(0, 0); },
+    setTheme: isLight => { scene.background = new THREE.Color(isLight ? 0xe9ede8 : 0x101720); },
     reset: () => { d.att = d.bottom = d.pos = d.flight = null; d.yawZero = 0; tn = 0; tg.setDrawRange(0, 0); r3dn = 0; r3dg.setDrawRange(0, 0); ov.textContent = '未連線'; }
   };
 }
@@ -2809,7 +3055,26 @@ async function executeScript(code, isSim = false) {
 }
 // 初始化
 window.addEventListener('DOMContentLoaded', () => {
-  loadPreset();
+  if ($('versionBadge')) $('versionBadge').textContent = APP_VERSION;
+(function initTheme() {
+  const saved = localStorage.getItem('webcodrone_theme') || 'dark';
+  const apply = t => {
+    const isLight = t === 'light';
+    if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
+    if ($('btnTheme')) $('btnTheme').textContent = isLight ? '🌙 深色 HUD' : '☀ 淺色模式';
+    if (typeof twin !== 'undefined' && twin.setTheme) twin.setTheme(isLight);
+    localStorage.setItem('webcodrone_theme', t);
+  };
+  apply(saved);
+  if ($('btnTheme')) {
+    $('btnTheme').onclick = () => {
+      const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      apply(cur === 'light' ? 'dark' : 'light');
+    };
+  }
+})();
+loadPreset();
   updateExecModeUI();
   setUi();
   log('info', `系統就緒 [版本: ${APP_VERSION}]。請確認控制器已接上 USB 並開機。`);
